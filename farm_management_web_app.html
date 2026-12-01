@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm Management — Vineesh & Justin</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-10">
+
+    <!-- =========================================================================
+         TOP NAVIGATION & MULTI-FARM CONTEXT SWITCHER
+    ========================================================================== -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 py-3 md:h-18">
+                
+                <!-- Brand Identity -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <i data-lucide="sprout" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900 tracking-tight leading-none">Farm Management</h1>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 border border-brand-200">
+                                Live Workspace
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
+                            <i data-lucide="users" class="w-3 h-3 text-brand-700"></i>
+                            <span>Partners: <strong class="font-semibold text-slate-700">Vineesh & Justin</strong></span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Desktop View Switcher -->
+                <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70" aria-label="Primary Navigation">
+                    <button onclick="switchMainView('dashboard')" id="nav-desk-dashboard" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-xs cursor-pointer">
+                        Main Dashboard
+                    </button>
+                    <button onclick="switchMainView('setup')" id="nav-desk-setup" class="px-4 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                        Master Setup & Categories
+                    </button>
+                </nav>
+
+                <!-- Active Farm Selector + Add Farm Button -->
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end pt-1.5 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                    <div class="relative flex-1 sm:flex-initial min-w-[215px]">
+                        <label for="activeFarmSelect" class="sr-only">Active Farm</label>
+                        <div class="relative flex items-center">
+                            <span class="absolute left-3 text-brand-700 pointer-events-none flex items-center">
+                                <i data-lucide="map-pin" class="w-4 h-4"></i>
+                            </span>
+                            <select id="activeFarmSelect" onchange="handleFarmSwitch(this.value)" class="w-full appearance-none bg-brand-50 hover:bg-brand-100/70 border border-brand-200 text-brand-900 font-semibold text-sm rounded-xl pl-9 pr-9 py-2 focus:outline-none focus:ring-2 focus:ring-brand-600/30 focus:border-brand-700 transition-colors cursor-pointer">
+                                <!-- Populated via JS -->
+                            </select>
+                            <span class="absolute right-3 text-brand-700 pointer-events-none flex items-center">
+                                <i data-lucide="chevrons-up-down" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <button onclick="openModal('modal-add-farm')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-xs transition-all shrink-0 cursor-pointer">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Add Farm</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Selected Farm Context Strip -->
+    <div class="bg-brand-800 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-brand-200">Selected Farm:</span>
+                <strong id="stripFarmName" class="font-semibold text-white">Wayanad Estate - Plot 1</strong>
+                <span id="stripFarmDetails" class="hidden sm:inline text-brand-200 text-xs">• Mananthavady • 4.5 Acres</span>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+                <span class="text-brand-200 hidden md:inline">All entries & reports isolated to this farm</span>
+                <button onclick="resetDemoData()" class="text-amber-300 hover:text-amber-200 underline font-medium cursor-pointer" title="Restore initial sample entries">
+                    Reset Demo Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MAIN CONTENT AREA
+    ========================================================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- =====================================================================
+             VIEW 1: MAIN DASHBOARD
+        ====================================================================== -->
+        <section id="view-dashboard" class="space-y-6">
+
+            <!-- 1. Summary KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                <!-- KPI 1: Total Income -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Income</span>
+                        <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+                            <i data-lucide="trending-up" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div id="kpi-total-income" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">₹0</div>
+                        <p id="kpi-income-breakdown" class="text-xs text-slate-500 mt-1">Farm Sales + Trade + Other</p>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Total Expenses -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Expenses</span>
+                        <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                            <i data-lucide="trending-down" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div id="kpi-total-expenses" class="font-display text-2xl sm:text-3xl font-extrabold text-rose-600">₹0</div>
+                        <p id="kpi-expense-partners" class="text-xs text-slate-500 mt-1">Vineesh: ₹0 • Justin: ₹0</p>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Net Profit / Loss -->
+                <div class="bg-gradient-to-br from-brand-700 to-brand-800 text-white rounded-2xl p-5 border border-brand-600 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-brand-100">Net Profit / Loss</span>
+                        <div class="w-9 h-9 rounded-xl bg-white/15 text-white flex items-center justify-center">
+                            <i data-lucide="wallet" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div id="kpi-net-profit" class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">₹0</div>
+                        <p id="kpi-trade-highlight" class="text-xs text-brand-100 mt-1">Includes ₹0 external trade margin</p>
+                    </div>
+                </div>
+
+                <!-- KPI 4: Passion Fruit Sold (kg - A Grade & B Grade) -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Passion Fruit Sold</span>
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i data-lucide="scale" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div id="kpi-fruit-total-kg" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">0 kg</div>
+                        <div class="flex items-center gap-2 mt-1.5 text-xs">
+                            <span id="kpi-grade-a-pill" class="px-2 py-0.5 rounded-md font-semibold bg-brand-50 text-brand-700">A: 0 kg</span>
+                            <span id="kpi-grade-b-pill" class="px-2 py-0.5 rounded-md font-semibold bg-amber-50 text-amber-700">B: 0 kg</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 2. Quick Action Cards (Clean Entry Triggers) -->
+            <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="font-display font-bold text-base sm:text-lg text-slate-900">Record Farm Entry</h2>
+                        <p class="text-xs text-slate-500">Tap any card below to log sales, external trades, crop income, or expenses for <strong class="active-farm-label text-slate-700"></strong></p>
+                    </div>
+                    <button onclick="switchMainView('setup')" class="text-xs font-semibold text-brand-700 hover:text-brand-800 inline-flex items-center gap-1 bg-brand-50 px-3 py-1.5 rounded-xl border border-brand-200 cursor-pointer">
+                        <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+                        <span>Manage Items & Categories</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    
+                    <!-- Action A: Sell Farm Passion Fruit -->
+                    <button onclick="openModal('modal-farm-sale')" class="group text-left bg-white hover:bg-brand-50/70 border border-slate-200 hover:border-brand-400 rounded-2xl p-4 shadow-xs transition-all active:scale-[0.99] flex items-start gap-3.5 cursor-pointer">
+                        <div class="w-11 h-11 rounded-xl bg-brand-100 text-brand-700 group-hover:bg-brand-700 group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                            <i data-lucide="badge-indian-rupee" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 group-hover:text-brand-900">Sell Farm Passion Fruit</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">A Grade & B Grade harvest sales, buyer & payment status.</p>
+                        </div>
+                    </button>
+
+                    <!-- Action B: External Fruit Trade -->
+                    <button onclick="openModal('modal-external-trade')" class="group text-left bg-white hover:bg-amber-50/70 border border-slate-200 hover:border-amber-400 rounded-2xl p-4 shadow-xs transition-all active:scale-[0.99] flex items-start gap-3.5 cursor-pointer">
+                        <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 group-hover:bg-amber-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                            <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 group-hover:text-amber-900">External Fruit Trade</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Buy passion fruit from outside & resell with live profit calc.</p>
+                        </div>
+                    </button>
+
+                    <!-- Action C: Other Farm Income -->
+                    <button onclick="openModal('modal-other-income')" class="group text-left bg-white hover:bg-sky-50/70 border border-slate-200 hover:border-sky-400 rounded-2xl p-4 shadow-xs transition-all active:scale-[0.99] flex items-start gap-3.5 cursor-pointer">
+                        <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 group-hover:bg-sky-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                            <i data-lucide="wheat" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 group-hover:text-sky-900">Other Farm Income</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Kurumulak, Kaappikkuru, Vazhakkula & Govt Subsidy.</p>
+                        </div>
+                    </button>
+
+                    <!-- Action D: Add Farm Expense -->
+                    <button onclick="openModal('modal-farm-expense')" class="group text-left bg-white hover:bg-rose-50/70 border border-slate-200 hover:border-rose-400 rounded-2xl p-4 shadow-xs transition-all active:scale-[0.99] flex items-start gap-3.5 cursor-pointer">
+                        <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-700 group-hover:bg-rose-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                            <i data-lucide="receipt" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 group-hover:text-rose-900">Add Farm Expense</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Valam, Panikkaar, Petrol (Kaadu vettal), KSEB, Chaaya & more.</p>
+                        </div>
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- 3. Recent Farm Transactions Ledger -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Farm Transactions Ledger</h3>
+                            <p class="text-xs text-slate-500">Showing records for <strong class="active-farm-label text-brand-700"></strong></p>
+                        </div>
+                        <!-- Search & Partner Filter -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="relative flex-1 sm:flex-initial min-w-[190px]">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="ledgerSearchInput" oninput="renderLedger()" placeholder="Search item, buyer, notes..." class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                            </div>
+                            <select id="ledgerPartnerFilter" onchange="renderLedger()" class="px-3 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700 focus:outline-none focus:border-brand-600 cursor-pointer">
+                                <option value="all">All Partners</option>
+                                <option value="Vineesh">Vineesh</option>
+                                <option value="Justin">Justin</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Type Filter Pills -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                        <button onclick="setLedgerTypeFilter('all')" data-type-pill="all" class="type-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-700 text-white transition-colors shrink-0 cursor-pointer">All Entries</button>
+                        <button onclick="setLedgerTypeFilter('farm_sale')" data-type-pill="farm_sale" class="type-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0 cursor-pointer">Fruit Sales</button>
+                        <button onclick="setLedgerTypeFilter('external_trade')" data-type-pill="external_trade" class="type-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0 cursor-pointer">External Trade</button>
+                        <button onclick="setLedgerTypeFilter('other_income')" data-type-pill="other_income" class="type-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0 cursor-pointer">Other Income</button>
+                        <button onclick="setLedgerTypeFilter('expense')" data-type-pill="expense" class="type-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0 cursor-pointer">Expenses</button>
+                    </div>
+                </div>
+
+                <!-- Transactions List -->
+                <div id="ledgerContainer" class="divide-y divide-slate-100">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =====================================================================
+             VIEW 2: MASTER SETUP & CATEGORIES
+        ====================================================================== -->
+        <section id="view-setup" class="hidden space-y-6">
+            
+            <!-- Header Card -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full mb-1.5 border border-brand-200">
+                        <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+                        Master Configuration
+                    </span>
+                    <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-900">Master Setup & Categories</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Add new Expense Items, Categories, Income Crops, Buyers, or Farms. Changes reflect immediately in the Main Dashboard.</p>
+                </div>
+                <button onclick="switchMainView('dashboard')" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shrink-0 cursor-pointer">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Back to Dashboard</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- Card 1: Manage Expense Items & Categories -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                            <i data-lucide="tags" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Expense Categories & Items</h3>
+                            <p class="text-xs text-slate-500">Add new expense items or create custom categories</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleAddExpenseItemMaster(event)" class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">New Expense Item Name</label>
+                                <input type="text" id="setupExpItemName" required placeholder="e.g., Brush Cutter Blade" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Select Category</label>
+                                <select id="setupExpCategorySelect" onchange="handleSetupCatToggle(this.value)" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                        </div>
+                        <div id="setupNewCatBox" class="hidden">
+                            <label class="block text-xs font-semibold text-brand-700 mb-1">New Category Name</label>
+                            <input type="text" id="setupNewCatInput" placeholder="e.g., Machinery & Repairs" class="w-full px-3 py-2 text-sm bg-white border border-brand-300 rounded-xl focus:outline-none focus:border-brand-600">
+                        </div>
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Add Expense Item</span>
+                        </button>
+                    </form>
+
+                    <div id="setupExpenseGroupsList" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
+                        <!-- Grouped Expense Items -->
+                    </div>
+                </div>
+
+                <!-- Card 2: Manage Other Income Sources & Crops -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                            <i data-lucide="wheat" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Other Income Sources & Crops</h3>
+                            <p class="text-xs text-slate-500">Kurumulak, Kaappikkuru, Vazhakkula, Subsidies & custom crops</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleAddIncomeSourceMaster(event)" class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Income / Crop Name</label>
+                                <input type="text" id="setupIncName" required placeholder="e.g., Elakkai (Cardamom)" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Type</label>
+                                <select id="setupIncType" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                                    <option value="Intercrop Produce">Intercrop Produce</option>
+                                    <option value="Govt Subsidy">Govt Subsidy</option>
+                                    <option value="Saplings / Nursery">Saplings / Nursery</option>
+                                    <option value="Other Farm Income">Other Farm Income</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Add Income Source</span>
+                        </button>
+                    </form>
+
+                    <div id="setupIncomeSourcesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto pr-1">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Card 3: Buyers Directory Management -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i data-lucide="user-check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Fruit Buyers Directory</h3>
+                            <p class="text-xs text-slate-500">Add buyers with phone/place and payment terms</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleAddBuyerMaster(event)" class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Buyer Name</label>
+                                <input type="text" id="setupBuyerName" required placeholder="e.g., Malabar Exports" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / Place</label>
+                                <input type="text" id="setupBuyerPlace" required placeholder="Kalpetta • 98470..." class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Terms</label>
+                                <select id="setupBuyerTerms" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                                    <option value="Spot Cash / UPI">Spot Cash / UPI</option>
+                                    <option value="Advance Only">Advance Only</option>
+                                    <option value="Weekly Settlement">Weekly Settlement</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>Add Buyer</span>
+                        </button>
+                    </form>
+
+                    <div id="setupBuyersList" class="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Card 4: Farms Management -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+                                <i data-lucide="tractor" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Farms Portfolio</h3>
+                                <p class="text-xs text-slate-500">Tap a farm to switch your active workspace</p>
+                            </div>
+                        </div>
+                        <button onclick="openModal('modal-add-farm')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>New Farm</span>
+                        </button>
+                    </div>
+
+                    <div id="setupFarmsList" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================================
+         MOBILE BOTTOM NAVIGATION
+    ========================================================================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-1.5 flex items-center justify-around shadow-lg" aria-label="Mobile Navigation">
+        <button onclick="switchMainView('dashboard')" id="nav-mob-dashboard" class="flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-brand-700 font-semibold text-xs">
+            <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
+            <span>Main Dashboard</span>
+        </button>
+        <button onclick="switchMainView('setup')" id="nav-mob-setup" class="flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-medium text-xs">
+            <i data-lucide="sliders" class="w-5 h-5 mb-0.5"></i>
+            <span>Master Setup</span>
+        </button>
+    </nav>
+
+    <!-- =========================================================================
+         ENTRY MODALS
+    ========================================================================== -->
+
+    <!-- MODAL A: Sell Farm Passion Fruit -->
+    <div id="modal-farm-sale" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-5 py-4 bg-brand-50 border-b border-brand-100 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-brand-700 text-white flex items-center justify-center">
+                        <i data-lucide="badge-indian-rupee" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-slate-900">Sell Farm Passion Fruit</h3>
+                        <p class="text-[11px] text-brand-800 font-medium">Farm: <span class="active-farm-label"></span></p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-farm-sale')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitFarmSale(event)" class="p-5 space-y-4 overflow-y-auto">
+                <!-- Grade -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Passion Fruit Grade</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="saleGrade" value="A Grade" checked class="peer sr-only">
+                            <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-brand-700 peer-checked:bg-brand-50 text-center transition-all">
+                                <span class="block font-bold text-sm text-slate-900">A Grade</span>
+                                <span class="block text-[11px] text-slate-500">Premium / Export</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="saleGrade" value="B Grade" class="peer sr-only">
+                            <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center transition-all">
+                                <span class="block font-bold text-sm text-slate-900">B Grade</span>
+                                <span class="block text-[11px] text-slate-500">Standard / Juice</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Buyer + Inline Quick Add -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="saleBuyerSelect" class="block text-xs font-semibold text-slate-700">Buyer</label>
+                        <button type="button" onclick="toggleInlineBuyerBox()" class="text-xs font-semibold text-brand-700 hover:underline cursor-pointer">+ Add Buyer</button>
+                    </div>
+                    <select id="saleBuyerSelect" required class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                        <!-- Populated dynamically -->
+                    </select>
+                    <div id="inlineBuyerBox" class="hidden mt-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="inlineBuyerName" placeholder="Buyer name..." class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg">
+                        <input type="text" id="inlineBuyerPlace" placeholder="Place / Phone" class="sm:w-32 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg">
+                        <button type="button" onclick="saveInlineBuyer()" class="px-3 py-1.5 bg-brand-700 text-white text-xs font-semibold rounded-lg cursor-pointer">Save</button>
+                    </div>
+                </div>
+
+                <!-- Weight & Rate -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="saleWeight" class="block text-xs font-semibold text-slate-700 mb-1">Weight (kg)</label>
+                        <input type="number" step="0.1" min="0.1" id="saleWeight" oninput="updateFarmSaleTotal()" required placeholder="e.g., 140" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                    </div>
+                    <div>
+                        <label for="saleRate" class="block text-xs font-semibold text-slate-700 mb-1">Rate per kg (₹)</label>
+                        <input type="number" step="0.5" min="1" id="saleRate" oninput="updateFarmSaleTotal()" required placeholder="e.g., 145" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                    </div>
+                </div>
+
+                <!-- Auto Total -->
+                <div class="p-3.5 rounded-xl bg-brand-800 text-white flex items-center justify-between">
+                    <span class="text-xs font-medium text-brand-100">Auto-Calculated Total</span>
+                    <span id="saleTotalDisplay" class="font-display font-extrabold text-xl">₹0</span>
+                </div>
+
+                <!-- Payment Status & Collected By -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="salePaymentStatus" class="block text-xs font-semibold text-slate-700 mb-1">Payment Status</label>
+                        <select id="salePaymentStatus" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                            <option value="Paid">Paid</option>
+                            <option value="Advance">Advance</option>
+                            <option value="Pending">Pending</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="salePartner" class="block text-xs font-semibold text-slate-700 mb-1">Collected By</label>
+                        <select id="salePartner" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                            <option value="Vineesh">Vineesh</option>
+                            <option value="Justin">Justin</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Date & Notes -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="saleDate" class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+                        <input type="date" id="saleDate" required class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                    </div>
+                    <div>
+                        <label for="saleNotes" class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
+                        <input type="text" id="saleNotes" placeholder="e.g., 7 sacks morning pick" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeModal('modal-farm-sale')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold shadow-xs cursor-pointer">Save Sale</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL B: External Fruit Trade (Buy & Sell) -->
+    <div id="modal-external-trade" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-5 py-4 bg-amber-50 border-b border-amber-100 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center">
+                        <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-slate-900">External Fruit Trade (Buy & Sell)</h3>
+                        <p class="text-[11px] text-amber-800 font-medium">Buy outside passion fruit & resell to buyers</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-external-trade')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitExternalTrade(event)" class="p-5 space-y-4 overflow-y-auto">
+                <!-- Grade & Partner -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Grade</label>
+                        <select id="tradeGrade" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500">
+                            <option value="A Grade">A Grade</option>
+                            <option value="B Grade">B Grade</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Handled By</label>
+                        <select id="tradePartner" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-amber-500">
+                            <option value="Vineesh">Vineesh</option>
+                            <option value="Justin">Justin</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Purchase Section -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-700">1. Purchase (Vaangiyathu)</span>
+                        <span id="tradePurchaseCostDisplay" class="text-xs font-bold text-rose-600">Purchase Cost: ₹0</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Source / Supplier</label>
+                            <input type="text" id="tradeSupplier" required placeholder="e.g., Pulpally Grower" class="w-full px-2.5 py-2 text-sm bg-white border border-slate-200 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Buy Weight (kg)</label>
+                            <input type="number" step="0.1" min="0.1" id="tradeBuyWeight" oninput="syncTradeWeights()" required placeholder="200" class="w-full px-2.5 py-2 text-sm bg-white border border-slate-200 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Buy Rate (₹/kg)</label>
+                            <input type="number" step="0.5" min="1" id="tradeBuyRate" oninput="updateExternalTradeCalc()" required placeholder="115" class="w-full px-2.5 py-2 text-sm bg-white border border-slate-200 rounded-lg">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resale Section -->
+                <div class="p-3.5 rounded-xl bg-brand-50/60 border border-brand-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-brand-800">2. Resale (Vittathu)</span>
+                        <span id="tradeResaleRevDisplay" class="text-xs font-bold text-brand-700">Resale Revenue: ₹0</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Buyer</label>
+                            <select id="tradeBuyerSelect" required class="w-full px-2.5 py-2 text-sm bg-white border border-slate-200 rounded-lg">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sell Weight (kg)</label>
+                            <input type="number" step="0.1" min="0.1" id="tradeSellWeight" oninput="this.dataset.manual='1'; updateExternalTradeCalc()" required placeholder="200" class="w-full px-2.5 py-2 text-sm bg-white border border-slate-200 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sell Rate (₹/kg)</label>
+                            <input type="number" step="0.5" min="1" id="tradeSellRate" oninput="updateExternalTradeCalc()" required placeholder="138" class="w-full px-2.5 py-2 text-sm bg-white border border-slate-200 rounded-lg">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Net Trading Profit -->
+                <div class="p-3.5 rounded-xl bg-slate-900 text-white flex items-center justify-between">
+                    <div>
+                        <span class="block text-xs text-slate-300">Net Trading Profit</span>
+                        <span id="tradeSpreadDisplay" class="text-[11px] text-emerald-400">₹0/kg margin</span>
+                    </div>
+                    <span id="tradeNetProfitDisplay" class="font-display font-extrabold text-xl text-emerald-400">₹0</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+                        <input type="date" id="tradeDate" required class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
+                        <input type="text" id="tradeNotes" placeholder="Optional notes..." class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeModal('modal-external-trade')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs cursor-pointer">Save Trade</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL C: Other Farm Income -->
+    <div id="modal-other-income" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-sky-50 border-b border-sky-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center">
+                        <i data-lucide="wheat" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-slate-900">Other Farm Income</h3>
+                        <p class="text-[11px] text-sky-800 font-medium">Farm: <span class="active-farm-label"></span></p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-other-income')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitOtherIncome(event)" class="p-5 space-y-4">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="otherIncSourceSelect" class="block text-xs font-semibold text-slate-700">Crop / Income Source</label>
+                        <button type="button" onclick="closeModal('modal-other-income'); switchMainView('setup');" class="text-[11px] font-semibold text-sky-600 hover:underline cursor-pointer">+ Add new item</button>
+                    </div>
+                    <select id="otherIncSourceSelect" required class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="otherIncQty" class="block text-xs font-semibold text-slate-700 mb-1">Weight / Qty</label>
+                        <input type="text" id="otherIncQty" placeholder="e.g., 25 kg / 12 bunches" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label for="otherIncAmount" class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹)</label>
+                        <input type="number" min="1" step="1" id="otherIncAmount" required placeholder="e.g., 12500" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="otherIncPartner" class="block text-xs font-semibold text-slate-700 mb-1">Received By</label>
+                        <select id="otherIncPartner" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500">
+                            <option value="Vineesh">Vineesh</option>
+                            <option value="Justin">Justin</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="otherIncDate" class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+                        <input type="date" id="otherIncDate" required class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeModal('modal-other-income')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold shadow-xs cursor-pointer">Save Income</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL D: Add Farm Expense -->
+    <div id="modal-farm-expense" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-5 py-4 bg-rose-50 border-b border-rose-100 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center">
+                        <i data-lucide="receipt" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-slate-900">Add Farm Expense</h3>
+                        <p class="text-[11px] text-rose-800 font-medium">Farm: <span class="active-farm-label"></span></p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-farm-expense')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitFarmExpense(event)" class="p-5 space-y-4 overflow-y-auto">
+                <!-- Category Filter -->
+                <div>
+                    <label for="expModalCategoryFilter" class="block text-xs font-semibold text-slate-700 mb-1">Filter by Category</label>
+                    <select id="expModalCategoryFilter" onchange="filterExpenseItemsDropdown()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-rose-500">
+                        <option value="all">All Categories</option>
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+
+                <!-- Expense Item -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="expModalItemSelect" class="block text-xs font-semibold text-slate-700">Expense Item</label>
+                        <button type="button" onclick="closeModal('modal-farm-expense'); switchMainView('setup');" class="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer">+ Add new item</button>
+                    </div>
+                    <select id="expModalItemSelect" required class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-rose-500">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+
+                <!-- Amount & Paid By -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="expModalAmount" class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹)</label>
+                        <input type="number" min="1" step="1" id="expModalAmount" required placeholder="e.g., 1200" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-rose-500">
+                    </div>
+                    <div>
+                        <label for="expModalPaidBy" class="block text-xs font-semibold text-slate-700 mb-1">Paid By</label>
+                        <select id="expModalPaidBy" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-rose-500">
+                            <option value="Vineesh">Vineesh</option>
+                            <option value="Justin">Justin</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Date & Notes -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="expModalDate" class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+                        <input type="date" id="expModalDate" required class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-rose-500">
+                    </div>
+                    <div>
+                        <label for="expModalNotes" class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
+                        <input type="text" id="expModalNotes" placeholder="e.g., 5L petrol / 3 workers" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-rose-500">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeModal('modal-farm-expense')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-xs cursor-pointer">Save Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL E: Add New Farm -->
+    <div id="modal-add-farm" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="tractor" class="w-5 h-5 text-emerald-400"></i>
+                    <h3 class="font-display font-bold text-base">Add New Farm</h3>
+                </div>
+                <button onclick="closeModal('modal-add-farm')" class="p-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitAddFarm(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Farm Name</label>
+                    <input type="text" id="newFarmNameInput" required placeholder="e.g., Pulpally East Estate" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Location</label>
+                        <input type="text" id="newFarmLocInput" required placeholder="e.g., Pulpally" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Area / Vines</label>
+                        <input type="text" id="newFarmAreaInput" required placeholder="e.g., 3.2 Acres" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-600">
+                    </div>
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeModal('modal-add-farm')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold cursor-pointer">Create & Select Farm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toastBanner" class="fixed bottom-20 md:bottom-6 right-4 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- =========================================================================
+         APPLICATION STATE & JAVASCRIPT LOGIC (Persisted in localStorage)
+    ========================================================================== -->
+    <script>
+        const STORAGE_KEY = 'farm_management_vj_v1';
+        const todayISO = new Date().toISOString().split('T')[0];
+
+        function formatINR(value) {
+            const num = Number(value) || 0;
+            const sign = num < 0 ? '-' : '';
+            return sign + '₹' + Math.abs(Math.round(num)).toLocaleString('en-IN');
+        }
+
+        // Default Initial Seed Data
+        function getDefaultState() {
+            return {
+                selectedFarmId: 'farm-wayanad-1',
+                farms: [
+                    {
+                        id: 'farm-wayanad-1',
+                        name: 'Wayanad Estate - Plot 1',
+                        location: 'Mananthavady',
+                        area: '4.5 Acres (1,200 Vines)'
+                    },
+                    {
+                        id: 'farm-thondernad-2',
+                        name: 'Thondernad Hill Farm',
+                        location: 'Thondernad',
+                        area: '2.8 Acres (750 Vines + Pepper)'
+                    }
+                ],
+                buyers: [
+                    { id: 'buyer-1', name: 'Kairali Fruit Exports', place: 'Sulthan Bathery • 98471 22340', terms: 'Spot Cash / UPI' },
+                    { id: 'buyer-2', name: 'Wayanad Fresh Juice Pulp', place: 'Kalpetta • 94472 88910', terms: 'Weekly Settlement' },
+                    { id: 'buyer-3', name: 'Malabar Agro Traders', place: 'Kozhikode • 97450 55123', terms: 'Advance Only' }
+                ],
+                expenseItems: [
+                    { id: 'exp-1', category: 'Fertilizer & Chemicals', name: 'Valam (Fertilizer)' },
+                    { id: 'exp-2', category: 'Fertilizer & Chemicals', name: 'Pesticides' },
+                    { id: 'exp-3', category: 'Fertilizer & Chemicals', name: 'Herbicides' },
+                    { id: 'exp-4', category: 'Trellis & Irrigation', name: 'Panthal Valli (Trellis Twine/Wire)' },
+                    { id: 'exp-5', category: 'Trellis & Irrigation', name: 'Plumbing Items' },
+                    { id: 'exp-6', category: 'Trellis & Irrigation', name: 'Irrigation Items' },
+                    { id: 'exp-7', category: 'Trellis & Irrigation', name: 'Mulching Sheet' },
+                    { id: 'exp-8', category: 'Labour & Fuel', name: 'Panikkaar (Labor Wages)' },
+                    { id: 'exp-9', category: 'Labour & Fuel', name: 'Petrol (Kaadu Vettal / Brush Cutter)' },
+                    { id: 'exp-10', category: 'Rent & Bills', name: 'Farm Rent' },
+                    { id: 'exp-11', category: 'Rent & Bills', name: 'KSEB Bill' },
+                    { id: 'exp-12', category: 'Rent & Bills', name: 'Net Recharge' },
+                    { id: 'exp-13', category: 'Packaging & Equipment', name: 'Chaak (Sacks)' },
+                    { id: 'exp-14', category: 'Packaging & Equipment', name: 'Weighing Machine' },
+                    { id: 'exp-15', category: 'Refreshments', name: 'Chaaya & Refreshments' }
+                ],
+                incomeSources: [
+                    { id: 'inc-1', name: 'Kurumulak (Pepper)', type: 'Intercrop Produce' },
+                    { id: 'inc-2', name: 'Kaappikkuru (Coffee)', type: 'Intercrop Produce' },
+                    { id: 'inc-3', name: 'Vazhakkula (Banana)', type: 'Intercrop Produce' },
+                    { id: 'inc-4', name: 'Government Subsidy', type: 'Govt Subsidy' }
+                ],
+                transactions: [
+                    {
+                        id: 'tx-1',
+                        farmId: 'farm-wayanad-1',
+                        type: 'farm_sale',
+                        grade: 'A Grade',
+                        buyerId: 'buyer-1',
+                        buyerName: 'Kairali Fruit Exports',
+                        weight: 185,
+                        rate: 145,
+                        amount: 26825,
+                        paymentStatus: 'Paid',
+                        partner: 'Vineesh',
+                        date: '2026-11-30',
+                        notes: 'Morning harvest - 9 sacks'
+                    },
+                    {
+                        id: 'tx-2',
+                        farmId: 'farm-wayanad-1',
+                        type: 'farm_sale',
+                        grade: 'B Grade',
+                        buyerId: 'buyer-2',
+                        buyerName: 'Wayanad Fresh Juice Pulp',
+                        weight: 70,
+                        rate: 90,
+                        amount: 6300,
+                        paymentStatus: 'Paid',
+                        partner: 'Justin',
+                        date: '2026-11-30',
+                        notes: 'Juice grade lot'
+                    },
+                    {
+                        id: 'tx-3',
+                        farmId: 'farm-wayanad-1',
+                        type: 'external_trade',
+                        grade: 'A Grade',
+                        supplier: 'Panamaram Grower',
+                        buyerId: 'buyer-3',
+                        buyerName: 'Malabar Agro Traders',
+                        buyWeight: 250,
+                        buyRate: 112,
+                        purchaseCost: 28000,
+                        sellWeight: 250,
+                        sellRate: 136,
+                        resaleRevenue: 34000,
+                        amount: 6000,
+                        partner: 'Justin',
+                        date: '2026-11-28',
+                        notes: 'Outside sourcing & direct dispatch'
+                    },
+                    {
+                        id: 'tx-4',
+                        farmId: 'farm-wayanad-1',
+                        type: 'other_income',
+                        sourceName: 'Kurumulak (Pepper)',
+                        qty: '28 kg',
+                        amount: 13440,
+                        partner: 'Vineesh',
+                        date: '2026-11-25',
+                        notes: 'Dried black pepper'
+                    },
+                    {
+                        id: 'tx-5',
+                        farmId: 'farm-wayanad-1',
+                        type: 'expense',
+                        category: 'Labour & Fuel',
+                        itemName: 'Panikkaar (Labor Wages)',
+                        amount: 3200,
+                        partner: 'Vineesh',
+                        date: '2026-11-27',
+                        notes: '4 workers pruning & vine tying'
+                    },
+                    {
+                        id: 'tx-6',
+                        farmId: 'farm-wayanad-1',
+                        type: 'expense',
+                        category: 'Labour & Fuel',
+                        itemName: 'Petrol (Kaadu Vettal / Brush Cutter)',
+                        amount: 650,
+                        partner: 'Justin',
+                        date: '2026-11-27',
+                        notes: '6L petrol + 2T oil'
+                    },
+                    {
+                        id: 'tx-7',
+                        farmId: 'farm-wayanad-1',
+                        type: 'expense',
+                        category: 'Refreshments',
+                        itemName: 'Chaaya & Refreshments',
+                        amount: 260,
+                        partner: 'Justin',
+                        date: '2026-11-26',
+                        notes: 'Tea & snacks for harvest crew'
+                    },
+                    {
+                        id: 'tx-8',
+                        farmId: 'farm-thondernad-2',
+                        type: 'farm_sale',
+                        grade: 'A Grade',
+                        buyerId: 'buyer-1',
+                        buyerName: 'Kairali Fruit Exports',
+                        weight: 120,
+                        rate: 142,
+                        amount: 17040,
+                        paymentStatus: 'Advance',
+                        partner: 'Justin',
+                        date: '2026-11-29',
+                        notes: 'Hill slope harvest'
+                    },
+                    {
+                        id: 'tx-9',
+                        farmId: 'farm-thondernad-2',
+                        type: 'other_income',
+                        sourceName: 'Government Subsidy',
+                        qty: '1 Grant',
+                        amount: 12000,
+                        partner: 'Vineesh',
+                        date: '2026-11-22',
+                        notes: 'Krishi Bhavan drip irrigation subsidy'
+                    },
+                    {
+                        id: 'tx-10',
+                        farmId: 'farm-thondernad-2',
+                        type: 'expense',
+                        category: 'Trellis & Irrigation',
+                        itemName: 'Panthal Valli (Trellis Twine/Wire)',
+                        amount: 2800,
+                        partner: 'Vineesh',
+                        date: '2026-11-24',
+                        notes: 'GI wire reinforcement'
+                    }
+                ]
+            };
+        }
+
+        // Load or initialize state
+        let appState = loadState();
+        let activeLedgerTypeFilter = 'all';
+        let currentView = 'dashboard';
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (err) {
+                console.error('Failed to read localStorage:', err);
+            }
+            return getDefaultState();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                console.error('Failed to save localStorage:', err);
+            }
+        }
+
+        function resetDemoData() {
+            appState = getDefaultState();
+            saveState();
+            refreshUI();
+            showToast('Demo data restored');
+        }
+
+        // Initialization on window load
+        window.addEventListener('DOMContentLoaded', () => {
+            ['saleDate', 'tradeDate', 'otherIncDate', 'expModalDate'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = todayISO;
+            });
+            refreshUI();
+        });
+
+        function refreshUI() {
+            renderFarmContext();
+            populateAllDropdowns();
+            renderDashboardKPIs();
+            renderLedger();
+            renderMasterSetupView();
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // FARM CONTEXT & VIEW NAVIGATION
+        // =====================================================================
+        function getSelectedFarm() {
+            return appState.farms.find(f => f.id === appState.selectedFarmId) || appState.farms[0];
+        }
+
+        function getSelectedFarmTransactions() {
+            return appState.transactions
+                .filter(tx => tx.farmId === appState.selectedFarmId)
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+        }
+
+        function renderFarmContext() {
+            const select = document.getElementById('activeFarmSelect');
+            select.innerHTML = appState.farms.map(f =>
+                `<option value="${f.id}" ${f.id === appState.selectedFarmId ? 'selected' : ''}>${f.name}</option>`
+            ).join('');
+
+            const farm = getSelectedFarm();
+            document.getElementById('stripFarmName').textContent = farm.name;
+            document.getElementById('stripFarmDetails').textContent = `• ${farm.location} • ${farm.area}`;
+            document.querySelectorAll('.active-farm-label').forEach(el => {
+                el.textContent = farm.name;
+            });
+        }
+
+        function handleFarmSwitch(farmId) {
+            appState.selectedFarmId = farmId;
+            saveState();
+            refreshUI();
+            showToast(`Switched to ${getSelectedFarm().name}`);
+        }
+
+        function switchMainView(viewName) {
+            currentView = viewName;
+            document.getElementById('view-dashboard').classList.toggle('hidden', viewName !== 'dashboard');
+            document.getElementById('view-setup').classList.toggle('hidden', viewName !== 'setup');
+
+            // Desktop Nav Styles
+            const deskDash = document.getElementById('nav-desk-dashboard');
+            const deskSetup = document.getElementById('nav-desk-setup');
+            if (viewName === 'dashboard') {
+                deskDash.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-xs cursor-pointer';
+                deskSetup.className = 'px-4 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+            } else {
+                deskSetup.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-xs cursor-pointer';
+                deskDash.className = 'px-4 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+            }
+
+            // Mobile Nav Styles
+            const mobDash = document.getElementById('nav-mob-dashboard');
+            const mobSetup = document.getElementById('nav-mob-setup');
+            mobDash.className = `flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-xs ${viewName === 'dashboard' ? 'text-brand-700 font-semibold' : 'text-slate-500 font-medium'}`;
+            mobSetup.className = `flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-xs ${viewName === 'setup' ? 'text-brand-700 font-semibold' : 'text-slate-500 font-medium'}`;
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // POPULATE DROPDOWNS FROM MASTER STATE
+        // =====================================================================
+        function populateAllDropdowns() {
+            // Buyers
+            const buyerOpts = appState.buyers.map(b => `<option value="${b.id}">${b.name} (${b.place})</option>`).join('');
+            document.getElementById('saleBuyerSelect').innerHTML = buyerOpts;
+            document.getElementById('tradeBuyerSelect').innerHTML = buyerOpts;
+
+            // Other Income Sources
+            document.getElementById('otherIncSourceSelect').innerHTML = appState.incomeSources.map(s =>
+                `<option value="${s.name}">${s.name} [${s.type}]</option>`
+            ).join('');
+
+            // Expense Categories
+            const categories = [...new Set(appState.expenseItems.map(i => i.category))];
+            document.getElementById('expModalCategoryFilter').innerHTML =
+                `<option value="all">All Categories (${appState.expenseItems.length} items)</option>` +
+                categories.map(c => `<option value="${c}">${c}</option>`).join('');
+
+            document.getElementById('setupExpCategorySelect').innerHTML =
+                categories.map(c => `<option value="${c}">${c}</option>`).join('') +
+                `<option value="__NEW__">+ Create New Category...</option>`;
+
+            filterExpenseItemsDropdown();
+        }
+
+        function filterExpenseItemsDropdown() {
+            const selectedCat = document.getElementById('expModalCategoryFilter').value;
+            const filtered = selectedCat === 'all'
+                ? appState.expenseItems
+                : appState.expenseItems.filter(i => i.category === selectedCat);
+
+            const grouped = {};
+            filtered.forEach(item => {
+                if (!grouped[item.category]) grouped[item.category] = [];
+                grouped[item.category].push(item);
+            });
+
+            let html = '';
+            Object.keys(grouped).forEach(cat => {
+                html += `<optgroup label="${cat}">`;
+                grouped[cat].forEach(item => {
+                    html += `<option value="${item.id}">${item.name}</option>`;
+                });
+                html += `</optgroup>`;
+            });
+            document.getElementById('expModalItemSelect').innerHTML = html;
+        }
+
+        // =====================================================================
+        // DASHBOARD KPIS & TRANSACTIONS LEDGER
+        // =====================================================================
+        function renderDashboardKPIs() {
+            const txs = getSelectedFarmTransactions();
+
+            let farmSalesTotal = 0;
+            let externalTradeMargin = 0;
+            let otherIncomeTotal = 0;
+            let totalExpenses = 0;
+
+            let vineeshExp = 0;
+            let justinExp = 0;
+
+            let gradeAKg = 0;
+            let gradeBKg = 0;
+
+            txs.forEach(tx => {
+                if (tx.type === 'farm_sale') {
+                    farmSalesTotal += tx.amount;
+                    if (tx.grade === 'A Grade') gradeAKg += tx.weight;
+                    else gradeBKg += tx.weight;
+                } else if (tx.type === 'external_trade') {
+                    externalTradeMargin += tx.amount;
+                } else if (tx.type === 'other_income') {
+                    otherIncomeTotal += tx.amount;
+                } else if (tx.type === 'expense') {
+                    totalExpenses += tx.amount;
+                    if (tx.partner === 'Vineesh') vineeshExp += tx.amount;
+                    if (tx.partner === 'Justin') justinExp += tx.amount;
+                }
+            });
+
+            const totalIncome = farmSalesTotal + externalTradeMargin + otherIncomeTotal;
+            const netProfit = totalIncome - totalExpenses;
+            const totalFruitKg = gradeAKg + gradeBKg;
+
+            document.getElementById('kpi-total-income').textContent = formatINR(totalIncome);
+            document.getElementById('kpi-income-breakdown').textContent =
+                `Sales ${formatINR(farmSalesTotal)} • Other ${formatINR(otherIncomeTotal)}`;
+
+            document.getElementById('kpi-total-expenses').textContent = formatINR(totalExpenses);
+            document.getElementById('kpi-expense-partners').textContent =
+                `Vineesh: ${formatINR(vineeshExp)} • Justin: ${formatINR(justinExp)}`;
+
+            document.getElementById('kpi-net-profit').textContent = formatINR(netProfit);
+            document.getElementById('kpi-trade-highlight').textContent =
+                `Includes ${formatINR(externalTradeMargin)} external trade profit`;
+
+            document.getElementById('kpi-fruit-total-kg').textContent = `${totalFruitKg.toLocaleString('en-IN')} kg`;
+            document.getElementById('kpi-grade-a-pill').textContent = `A Grade: ${gradeAKg} kg`;
+            document.getElementById('kpi-grade-b-pill').textContent = `B Grade: ${gradeBKg} kg`;
+        }
+
+        function setLedgerTypeFilter(type) {
+            activeLedgerTypeFilter = type;
+            document.querySelectorAll('.type-pill').forEach(btn => {
+                if (btn.dataset.typePill === type) {
+                    btn.className = 'type-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-700 text-white transition-colors shrink-0 cursor-pointer';
+                } else {
+                    btn.className = 'type-pill px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0 cursor-pointer';
+                }
+            });
+            renderLedger();
+            lucide.createIcons();
+        }
+
+        function renderLedger() {
+            const container = document.getElementById('ledgerContainer');
+            const searchQuery = (document.getElementById('ledgerSearchInput')?.value || '').toLowerCase();
+            const partnerFilter = document.getElementById('ledgerPartnerFilter')?.value || 'all';
+
+            let txs = getSelectedFarmTransactions();
+
+            if (activeLedgerTypeFilter !== 'all') {
+                txs = txs.filter(t => t.type === activeLedgerTypeFilter);
+            }
+            if (partnerFilter !== 'all') {
+                txs = txs.filter(t => t.partner === partnerFilter);
+            }
+            if (searchQuery) {
+                txs = txs.filter(t => JSON.stringify(t).toLowerCase().includes(searchQuery));
+            }
+
+            if (txs.length === 0) {
+                container.innerHTML = `
+                    <div class="p-10 text-center">
+                        <p class="text-sm font-semibold text-slate-600">No transactions found</p>
+                        <p class="text-xs text-slate-400 mt-1">Try clearing filters or record a new entry for ${getSelectedFarm().name}.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = txs.map(tx => {
+                let icon = 'circle', iconStyle = '', title = '', sub = '', badge = '', amtText = '', amtColor = '';
+
+                if (tx.type === 'farm_sale') {
+                    icon = 'badge-indian-rupee';
+                    iconStyle = 'bg-brand-50 text-brand-700';
+                    title = `Passion Fruit Sale (${tx.grade})`;
+                    sub = `${tx.weight} kg @ ₹${tx.rate}/kg • Buyer: ${tx.buyerName}${tx.notes ? ' • ' + tx.notes : ''}`;
+                    badge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${tx.paymentStatus === 'Paid' ? 'bg-brand-50 text-brand-700' : 'bg-amber-50 text-amber-700'}">${tx.paymentStatus}</span>`;
+                    amtText = `+${formatINR(tx.amount)}`;
+                    amtColor = 'text-brand-700';
+                } else if (tx.type === 'external_trade') {
+                    icon = 'arrow-left-right';
+                    iconStyle = 'bg-amber-50 text-amber-700';
+                    title = `External Fruit Trade (${tx.grade})`;
+                    sub = `Bought ${tx.buyWeight}kg @ ₹${tx.buyRate} (${tx.supplier}) → Sold ${tx.sellWeight}kg @ ₹${tx.sellRate} (${tx.buyerName})`;
+                    badge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-700">Trade Profit</span>`;
+                    amtText = `${tx.amount >= 0 ? '+' : ''}${formatINR(tx.amount)}`;
+                    amtColor = tx.amount >= 0 ? 'text-brand-700' : 'text-rose-600';
+                } else if (tx.type === 'other_income') {
+                    icon = 'wheat';
+                    iconStyle = 'bg-sky-50 text-sky-700';
+                    title = tx.sourceName;
+                    sub = `${tx.qty ? tx.qty + ' • ' : ''}${tx.notes || 'Other farm income'}`;
+                    badge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-50 text-sky-700">Other Income</span>`;
+                    amtText = `+${formatINR(tx.amount)}`;
+                    amtColor = 'text-sky-700';
+                } else {
+                    icon = 'receipt';
+                    iconStyle = 'bg-rose-50 text-rose-600';
+                    title = tx.itemName;
+                    sub = `${tx.category}${tx.notes ? ' • ' + tx.notes : ''}`;
+                    badge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-rose-50 text-rose-700">Expense</span>`;
+                    amtText = `-${formatINR(tx.amount)}`;
+                    amtColor = 'text-rose-600';
+                }
+
+                return `
+                    <div class="p-4 sm:px-5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+                        <div class="flex items-start sm:items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl ${iconStyle} flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                                <i data-lucide="${icon}" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="font-semibold text-sm text-slate-900">${title}</span>
+                                    ${badge}
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-600">${tx.partner}</span>
+                                </div>
+                                <p class="text-xs text-slate-500 truncate mt-0.5">${sub}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <div class="text-right">
+                                <div class="font-display font-bold text-sm sm:text-base ${amtColor}">${amtText}</div>
+                                <div class="text-[11px] text-slate-400">${tx.date}</div>
+                            </div>
+                            <button onclick="deleteTransaction('${tx.id}')" class="p-1.5 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer" title="Delete Entry">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteTransaction(txId) {
+            appState.transactions = appState.transactions.filter(t => t.id !== txId);
+            saveState();
+            refreshUI();
+            showToast('Entry deleted');
+        }
+
+        // =====================================================================
+        // FORM CALCULATORS & SUBMIT HANDLERS
+        // =====================================================================
+        function updateFarmSaleTotal() {
+            const w = parseFloat(document.getElementById('saleWeight').value) || 0;
+            const r = parseFloat(document.getElementById('saleRate').value) || 0;
+            document.getElementById('saleTotalDisplay').textContent = formatINR(w * r);
+        }
+
+        function toggleInlineBuyerBox() {
+            document.getElementById('inlineBuyerBox').classList.toggle('hidden');
+        }
+
+        function saveInlineBuyer() {
+            const name = document.getElementById('inlineBuyerName').value.trim();
+            const place = document.getElementById('inlineBuyerPlace').value.trim() || 'Wayanad';
+            if (!name) return;
+
+            const newId = 'buyer-' + Date.now();
+            appState.buyers.push({ id: newId, name, place, terms: 'Spot Cash / UPI' });
+            saveState();
+            populateAllDropdowns();
+            document.getElementById('saleBuyerSelect').value = newId;
+            document.getElementById('inlineBuyerName').value = '';
+            document.getElementById('inlineBuyerPlace').value = '';
+            document.getElementById('inlineBuyerBox').classList.add('hidden');
+            renderMasterSetupView();
+            showToast(`Added buyer "${name}"`);
+        }
+
+        function submitFarmSale(e) {
+            e.preventDefault();
+            const grade = document.querySelector('input[name="saleGrade"]:checked').value;
+            const buyerId = document.getElementById('saleBuyerSelect').value;
+            const buyer = appState.buyers.find(b => b.id === buyerId);
+            const weight = parseFloat(document.getElementById('saleWeight').value);
+            const rate = parseFloat(document.getElementById('saleRate').value);
+            const paymentStatus = document.getElementById('salePaymentStatus').value;
+            const partner = document.getElementById('salePartner').value;
+            const date = document.getElementById('saleDate').value;
+            const notes = document.getElementById('saleNotes').value.trim();
+
+            appState.transactions.unshift({
+                id: 'tx-' + Date.now(),
+                farmId: appState.selectedFarmId,
+                type: 'farm_sale',
+                grade,
+                buyerId,
+                buyerName: buyer ? buyer.name : 'Buyer',
+                weight,
+                rate,
+                amount: Math.round(weight * rate),
+                paymentStatus,
+                partner,
+                date,
+                notes
+            });
+
+            saveState();
+            e.target.reset();
+            document.getElementById('saleDate').value = todayISO;
+            document.getElementById('saleTotalDisplay').textContent = '₹0';
+            closeModal('modal-farm-sale');
+            refreshUI();
+            showToast(`Saved ${grade} sale (${weight} kg)`);
+        }
+
+        function syncTradeWeights() {
+            const buyW = document.getElementById('tradeBuyWeight').value;
+            const sellW = document.getElementById('tradeSellWeight');
+            if (!sellW.dataset.manual) {
+                sellW.value = buyW;
+            }
+            updateExternalTradeCalc();
+        }
+
+        function updateExternalTradeCalc() {
+            const bw = parseFloat(document.getElementById('tradeBuyWeight').value) || 0;
+            const br = parseFloat(document.getElementById('tradeBuyRate').value) || 0;
+            const sw = parseFloat(document.getElementById('tradeSellWeight').value) || 0;
+            const sr = parseFloat(document.getElementById('tradeSellRate').value) || 0;
+
+            const cost = bw * br;
+            const rev = sw * sr;
+            const profit = rev - cost;
+            const spread = sr - br;
+
+            document.getElementById('tradePurchaseCostDisplay').textContent = `Purchase Cost: ${formatINR(cost)}`;
+            document.getElementById('tradeResaleRevDisplay').textContent = `Resale Revenue: ${formatINR(rev)}`;
+
+            const netEl = document.getElementById('tradeNetProfitDisplay');
+            netEl.textContent = formatINR(profit);
+            netEl.className = `font-display font-extrabold text-xl ${profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            document.getElementById('tradeSpreadDisplay').textContent = `${spread >= 0 ? '+' : ''}₹${spread.toFixed(1)}/kg spread`;
+        }
+
+        function submitExternalTrade(e) {
+            e.preventDefault();
+            const grade = document.getElementById('tradeGrade').value;
+            const partner = document.getElementById('tradePartner').value;
+            const supplier = document.getElementById('tradeSupplier').value.trim();
+            const buyWeight = parseFloat(document.getElementById('tradeBuyWeight').value);
+            const buyRate = parseFloat(document.getElementById('tradeBuyRate').value);
+            const buyerId = document.getElementById('tradeBuyerSelect').value;
+            const buyer = appState.buyers.find(b => b.id === buyerId);
+            const sellWeight = parseFloat(document.getElementById('tradeSellWeight').value);
+            const sellRate = parseFloat(document.getElementById('tradeSellRate').value);
+            const date = document.getElementById('tradeDate').value;
+            const notes = document.getElementById('tradeNotes').value.trim();
+
+            const purchaseCost = Math.round(buyWeight * buyRate);
+            const resaleRevenue = Math.round(sellWeight * sellRate);
+            const profit = resaleRevenue - purchaseCost;
+
+            appState.transactions.unshift({
+                id: 'tx-' + Date.now(),
+                farmId: appState.selectedFarmId,
+                type: 'external_trade',
+                grade,
+                supplier,
+                buyerId,
+                buyerName: buyer ? buyer.name : 'Buyer',
+                buyWeight,
+                buyRate,
+                purchaseCost,
+                sellWeight,
+                sellRate,
+                resaleRevenue,
+                amount: profit,
+                partner,
+                date,
+                notes
+            });
+
+            saveState();
+            e.target.reset();
+            document.getElementById('tradeDate').value = todayISO;
+            delete document.getElementById('tradeSellWeight').dataset.manual;
+            updateExternalTradeCalc();
+            closeModal('modal-external-trade');
+            refreshUI();
+            showToast(`External trade saved (${formatINR(profit)} profit)`);
+        }
+
+        function submitOtherIncome(e) {
+            e.preventDefault();
+            const sourceName = document.getElementById('otherIncSourceSelect').value;
+            const qty = document.getElementById('otherIncQty').value.trim();
+            const amount = parseFloat(document.getElementById('otherIncAmount').value);
+            const partner = document.getElementById('otherIncPartner').value;
+            const date = document.getElementById('otherIncDate').value;
+
+            appState.transactions.unshift({
+                id: 'tx-' + Date.now(),
+                farmId: appState.selectedFarmId,
+                type: 'other_income',
+                sourceName,
+                qty,
+                amount: Math.round(amount),
+                partner,
+                date,
+                notes: ''
+            });
+
+            saveState();
+            e.target.reset();
+            document.getElementById('otherIncDate').value = todayISO;
+            closeModal('modal-other-income');
+            refreshUI();
+            showToast(`Saved ${sourceName} (+${formatINR(amount)})`);
+        }
+
+        function submitFarmExpense(e) {
+            e.preventDefault();
+            const itemId = document.getElementById('expModalItemSelect').value;
+            const itemObj = appState.expenseItems.find(i => i.id === itemId);
+            const amount = parseFloat(document.getElementById('expModalAmount').value);
+            const partner = document.getElementById('expModalPaidBy').value;
+            const date = document.getElementById('expModalDate').value;
+            const notes = document.getElementById('expModalNotes').value.trim();
+
+            appState.transactions.unshift({
+                id: 'tx-' + Date.now(),
+                farmId: appState.selectedFarmId,
+                type: 'expense',
+                category: itemObj ? itemObj.category : 'General',
+                itemName: itemObj ? itemObj.name : 'Farm Expense',
+                amount: Math.round(amount),
+                partner,
+                date,
+                notes
+            });
+
+            saveState();
+            e.target.reset();
+            document.getElementById('expModalDate').value = todayISO;
+            closeModal('modal-farm-expense');
+            refreshUI();
+            showToast(`Expense added: ${itemObj ? itemObj.name : 'Expense'}`);
+        }
+
+        function submitAddFarm(e) {
+            e.preventDefault();
+            const name = document.getElementById('newFarmNameInput').value.trim();
+            const location = document.getElementById('newFarmLocInput').value.trim();
+            const area = document.getElementById('newFarmAreaInput').value.trim();
+
+            const newId = 'farm-' + Date.now();
+            appState.farms.push({ id: newId, name, location, area });
+            appState.selectedFarmId = newId;
+            saveState();
+            e.target.reset();
+            closeModal('modal-add-farm');
+            refreshUI();
+            showToast(`Created & selected "${name}"`);
+        }
+
+        // =====================================================================
+        // MASTER SETUP & CATEGORIES VIEW LOGIC
+        // =====================================================================
+        function handleSetupCatToggle(val) {
+            const box = document.getElementById('setupNewCatBox');
+            const input = document.getElementById('setupNewCatInput');
+            if (val === '__NEW__') {
+                box.classList.remove('hidden');
+                input.required = true;
+            } else {
+                box.classList.add('hidden');
+                input.required = false;
+            }
+        }
+
+        function handleAddExpenseItemMaster(e) {
+            e.preventDefault();
+            const name = document.getElementById('setupExpItemName').value.trim();
+            let category = document.getElementById('setupExpCategorySelect').value;
+            if (category === '__NEW__') {
+                category = document.getElementById('setupNewCatInput').value.trim();
+            }
+            if (!name || !category) return;
+
+            appState.expenseItems.push({
+                id: 'exp-' + Date.now(),
+                category,
+                name
+            });
+            saveState();
+            e.target.reset();
+            handleSetupCatToggle('');
+            refreshUI();
+            showToast(`Added "${name}" under ${category}`);
+        }
+
+        function handleAddIncomeSourceMaster(e) {
+            e.preventDefault();
+            const name = document.getElementById('setupIncName').value.trim();
+            const type = document.getElementById('setupIncType').value;
+            if (!name) return;
+
+            appState.incomeSources.push({
+                id: 'inc-' + Date.now(),
+                name,
+                type
+            });
+            saveState();
+            e.target.reset();
+            refreshUI();
+            showToast(`Added "${name}" to income sources`);
+        }
+
+        function handleAddBuyerMaster(e) {
+            e.preventDefault();
+            const name = document.getElementById('setupBuyerName').value.trim();
+            const place = document.getElementById('setupBuyerPlace').value.trim();
+            const terms = document.getElementById('setupBuyerTerms').value;
+            if (!name) return;
+
+            appState.buyers.push({
+                id: 'buyer-' + Date.now(),
+                name,
+                place,
+                terms
+            });
+            saveState();
+            e.target.reset();
+            refreshUI();
+            showToast(`Buyer "${name}" added`);
+        }
+
+        function renderMasterSetupView() {
+            // 1. Expense Groups
+            const grouped = {};
+            appState.expenseItems.forEach(item => {
+                if (!grouped[item.category]) grouped[item.category] = [];
+                grouped[item.category].push(item);
+            });
+
+            document.getElementById('setupExpenseGroupsList').innerHTML = Object.keys(grouped).map(cat => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-white">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">${cat}</div>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${grouped[cat].map(i => `
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-medium">${i.name}</span>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            // 2. Income Sources
+            document.getElementById('setupIncomeSourcesList').innerHTML = appState.incomeSources.map(s => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between">
+                    <div>
+                        <div class="font-semibold text-sm text-slate-900">${s.name}</div>
+                        <div class="text-[11px] text-sky-700 font-medium">${s.type}</div>
+                    </div>
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-600"></i>
+                </div>
+            `).join('');
+
+            // 3. Buyers List
+            document.getElementById('setupBuyersList').innerHTML = appState.buyers.map(b => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2">
+                    <div>
+                        <div class="font-semibold text-sm text-slate-900">${b.name}</div>
+                        <div class="text-xs text-slate-500">${b.place}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-brand-50 text-brand-700 shrink-0">${b.terms}</span>
+                </div>
+            `).join('');
+
+            // 4. Farms List
+            document.getElementById('setupFarmsList').innerHTML = appState.farms.map(f => {
+                const isSelected = f.id === appState.selectedFarmId;
+                return `
+                    <div onclick="handleFarmSwitch('${f.id}')" class="p-3.5 rounded-xl border ${isSelected ? 'border-brand-600 bg-brand-50/50 ring-1 ring-brand-600/30' : 'border-slate-200 bg-white hover:border-brand-300'} transition-all cursor-pointer flex items-center justify-between">
+                        <div>
+                            <div class="font-display font-bold text-sm text-slate-900">${f.name}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${f.location} • ${f.area}</div>
+                        </div>
+                        ${isSelected
+                            ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-700 text-white">Active Farm</span>'
+                            : '<span class="text-xs font-semibold text-brand-700">Select →</span>'}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // MODAL & TOAST HELPERS
+        // =====================================================================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toastBanner');
+            const el = document.createElement('div');
+            el.className = 'bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2 transition-all duration-300';
+            el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${msg}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 2800);
+        }
+    </script>
+</body>
+</html>
